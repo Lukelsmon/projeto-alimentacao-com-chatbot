@@ -34,6 +34,34 @@
         <li> 9. Modo Noturno (Dark Mode): Alternância fluida de tema visual.</li>
     </td>
     </ul>
+    <br><br>
+</table>
 
+<table>
+    <td>
+        <ul> Requisitos Não-Funcionais
+        <li> 1. Privacidade e LGPD: Criptografia de dados de saúde e diário pessoal. </li>
+        <li> 2. Responsividade: Design Mobile-First </li>
+        <li> 3. PWA (Progressive Web App): Suporte a modo offline básico para o diário e agenda. </li>
+        <li> 4. Feedback visual (UX/UI)</li>
+    </td>
+    </ul>
+</table>
 
+<br><br>
+
+<div align="center">
+    <p> Tecnologias e bibliotecas usadas para o projeto: 
+    </p>
+</div>
+
+<table>
+    <td>
+        <ul> Tecnologia Escolhida: JavaScript
+        <li> Next.js (Frontend): Utilizado exclusivamente para a camada de visualização (UI/UX), rotas de telas e consumo de dados via requisições HTTP. </li>
+        <li> Node.js com Express (Backend API): Servidor independiente responsável por processar as regras de negócio, rotas da API e autenticação. </li>
+        <li> Prisma ORM & PostgreSQL: Camada de banco de dados isolada, gerenciada inteiramente pelo backend. </li>
+        <li> Tailwind CSS: Biblioteca de estilos para garantir uma interface moderna, responsiva e com suporte nativo ao Modo Noturno. </li>
+        </ul>
+    </td>
 </table>
