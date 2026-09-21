@@ -1,0 +1,33 @@
+# Dependências
+/node_modules
+/.pnp
+.pnp.js
+
+# Testes / Build do Next.js
+/.next/
+/out/
+
+# Produção / Deploy
+/build
+
+# Arquivos de ambiente e sensíveis
+.env
+.env*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+
+# Banco de dados locais (caso seja necessário usar o SQLite para testes rápidos futuramente)
+*.db
+*.db-journal
+
+# Editor e Sistema Operacional
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
