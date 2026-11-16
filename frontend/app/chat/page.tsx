@@ -4,7 +4,6 @@
  * onde o usuário pode tirar dúvidas sobre sua dieta, rotina e objetivos.
  */
 
-'use int'; // Nota: certifique-se de usar 'use client' no topo
 'use client';
 import { useState } from 'react';
 

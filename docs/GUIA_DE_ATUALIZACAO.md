@@ -92,8 +92,5 @@ Se houver conflito em `apiRoutes.js` ou `server.js`, mantenha o padrão novo (Pr
 5. Favoritos, notícias e notificações
 6. Modo noturno, PWA e criptografia de dados
 
-**Pendência rápida:**
-
-- Conferir que `frontend/app/chat/page.tsx` não tem a linha `'use int';`, apenas `'use client';`.
 
 **Atenção:** o diário usa um usuário de demonstração, então todos veem as mesmas anotações até o login existir. Não use dados reais de saúde por enquanto.
