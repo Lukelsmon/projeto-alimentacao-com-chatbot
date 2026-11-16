@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "[NOME_DO_PROJETO_AQUI]",
+  title: "[FOOD_AGENDA]",
   description: "Aplicativo de nutrição, agenda e diário pessoal.",
 };
 

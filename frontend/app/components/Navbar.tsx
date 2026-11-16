@@ -23,7 +23,7 @@ export default function Navbar() {
       <div className="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
         {/* Logotipo ou Nome Reservado */}
         <div className="font-bold text-emerald-400 text-base sm:text-lg">
-          [NOME_DO_PROJETO_AQUI]
+          [FOOD_AGENDA]
         </div>
 
         {/* Links de Navegação Adaptáveis */}
