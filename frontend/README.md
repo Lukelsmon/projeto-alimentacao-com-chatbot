@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Sistema de Gestão de Nutrição e Diário
+Bem-vindo à documentação oficial do projeto acadêmico modular voltado à saúde, nutrição e diário pessoal. Este repositório foi estruturado utilizando o conceito de Monorepo, separando estritamente as responsabilidades entre o Frontend e o Backend.
 
-## Getting Started
+<br>
 
-First, run the development server:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Tecnologias Utilizadas
+1. **Frontend**
+> Framework: Next.js (Utilizando o App Router e arquitetura baseada em pastas app/ sem a pasta src/).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Linguagem: TypeScript (Garantindo tipagem estricta e segurança para o trabalho em equipe).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Estilização: Tailwind CSS (Para interfaces modernas, responsivas e adaptadas para modo escuro/claro).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Backend**
+> Runtime & Framework: Node.js com Express.js (Arquitetura REST modularizada).
 
-## Learn More
+Linguagem: JavaScript / Node.js.
 
-To learn more about Next.js, take a look at the following resources:
+**Comunicação**: Camada de serviços dedicada no frontend (api.ts) consumindo rotas assíncronas via fetch.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Banco de Dados & ORM**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Banco de Dados: PostgreSQL (Escolhido por sua robustez relacional e consistência estricta para dados de usuários e diários).
 
-## Deploy on Vercel
+ORM: Prisma 7 (Gerenciador de migrações, mapeamento objeto-relacional e tipagem segura do banco).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Ambiente de Execução: Banco conteinerizado via Docker na porta 5432.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Infraestrutura & Ferramentas
+Ambiente de Desenvolvimento: GitHub Codespaces (Containers dedicados na nuvem com portas mapeadas).
+
+Controle de Versão: Git (Branch de desenvolvimento principal: base-fullstack).
+
+---
+
+### Como rodar o projeto?
+
+> git clone https://github.com/Lukelsmon/projeto-alimentacao-com-chatbot
+
+> git checkout base-fullstack
+
+> abra dois terminais
+
+> cd backend
+
+> npm install
+
+> Certifique-se de que o container PostgreSQL está rodando na porta 5432
+> npx prisma migrate dev --name init
+
+> npm run dev
+
+> cd frontend
+
+> npm install
+
+> Certifique-se de configurar o arquivo .env.local com a URL da API
+
+> npm run dev
+
+
+|projeto-alimentacao-com-chatbot/
+├── backend/
+│   ├── prisma/
+│   │   ├── migrations/      # Histórico de alterações e migrações do banco
+│   │   └── schema.prisma    # Modelagem de dados (Tabelas User e DiaryEntry)
+│   ├── src/
+│   │   ├── routes/
+│   │   │   └── apiRoutes.js # Rotas REST modulares (/status, /diary)
+│   │   └── server.js        # Inicialização do Express, middlewares CORS e Prisma Client
+│   ├── .env                 # Variáveis de ambiente sensíveis (DATABASE_URL)
+│   └── package.json
+│
+├── frontend/
+│   ├── app/
+│   │   ├── agenda/          # Módulo de Agenda da aplicação
+│   │   ├── chat/            # Módulo de Chat Nutricional
+│   │   ├── diary/           # Módulo de Diário Alimentar
+│   │   ├── services/
+│   │   │   └── api.ts       # Centralizador de requisições HTTP (fetch)
+│   │   ├── layout.tsx       # Layout global da aplicação Next.js
+│   │   └── page.tsx         # Painel principal com status em tempo real da API
+│   ├── .env.local           # Variáveis públicas do Next.js (NEXT_PUBLIC_API_URL)
+│   └── package.json
+│
+└── README.md                # Documentação oficial do projeto
