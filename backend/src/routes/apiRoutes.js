@@ -1,9 +1,11 @@
 const express = require('express');
 const prisma = require('../lib/prisma');
+const requireAuth = require('../middleware/auth');
+const authRoutes = require('./authRoutes');
 
 const router = express.Router();
 
-// Status do servidor
+// Status do servidor (público)
 router.get('/status', (req, res) => {
   res.json({
     status: 'Online',
@@ -12,26 +14,14 @@ router.get('/status', (req, res) => {
   });
 });
 
-// Usuário de demonstração (temporário, até existir login)
-router.get('/users/demo', async (req, res) => {
-  try {
-    const user = await prisma.user.upsert({
-      where: { email: 'demo@foodagenda.com' },
-      update: {},
-      create: { email: 'demo@foodagenda.com', name: 'Usuário Demo' },
-    });
-    res.json(user);
-  } catch (error) {
-    console.error('Erro ao obter usuário demo:', error);
-    res.status(500).json({ error: 'Erro interno ao obter usuário.' });
-  }
-});
+// Cadastro, login e /me
+router.use('/auth', authRoutes);
 
-// Listar anotações do diário de um usuário
-router.get('/diary/:userId', async (req, res) => {
+// Listar anotações do usuário logado
+router.get('/diary', requireAuth, async (req, res) => {
   try {
     const entries = await prisma.diaryEntry.findMany({
-      where: { userId: req.params.userId },
+      where: { userId: req.userId },
       orderBy: { date: 'desc' },
     });
     res.json(entries);
@@ -41,23 +31,23 @@ router.get('/diary/:userId', async (req, res) => {
   }
 });
 
-// Salvar nova anotação
-router.post('/diary', async (req, res) => {
+// Salvar nova anotação do usuário logado
+router.post('/diary', requireAuth, async (req, res) => {
   try {
-    const { userId, title, content } = req.body;
+    const { title, content } = req.body ?? {};
 
-    if (!userId || !title?.trim() || !content?.trim()) {
-      return res.status(400).json({ error: 'userId, title e content são obrigatórios.' });
+    if (typeof title !== 'string' || typeof content !== 'string' || !title.trim() || !content.trim()) {
+      return res.status(400).json({ error: 'title e content são obrigatórios.' });
     }
 
     const entry = await prisma.diaryEntry.create({
-      data: { userId, title: title.trim(), content: content.trim() },
+      data: { userId: req.userId, title: title.trim(), content: content.trim() },
     });
 
     res.status(201).json(entry);
   } catch (error) {
     if (error.code === 'P2003') {
-      return res.status(404).json({ error: 'Usuário não encontrado.' });
+      return res.status(401).json({ error: 'Usuário não encontrado.' });
     }
     console.error('Erro ao salvar no diário:', error);
     res.status(500).json({ error: 'Erro interno ao salvar no diário.' });

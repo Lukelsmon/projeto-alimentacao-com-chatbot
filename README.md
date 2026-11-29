@@ -26,7 +26,7 @@ Aplicação full-stack de nutrição e rotina alimentar, com diário de mudança
 **Linguagem:** JavaScript (o frontend também usa TypeScript).
 
 - **Next.js (Frontend):** utilizado exclusivamente para a camada de visualização (UI/UX), rotas de telas e consumo de dados via requisições HTTP. Roda na porta 3000.
-- **Node.js com Express (Backend API):** servidor independente responsável por processar as regras de negócio, rotas da API e autenticação. Roda na porta 4000.
+- **Node.js com Express (Backend API):** servidor independente responsável por processar as regras de negócio, rotas da API e autenticação (senhas com bcryptjs e sessão com JWT). Roda na porta 4000.
 - **Prisma ORM e PostgreSQL:** camada de banco de dados isolada, gerenciada inteiramente pelo backend. O PostgreSQL 16 roda em um container Docker na porta 5432.
 - **Tailwind CSS:** biblioteca de estilos para garantir uma interface moderna, responsiva e com suporte nativo ao Modo Noturno.
 - **GitHub Codespaces:** ambiente de desenvolvimento em nuvem.
@@ -43,7 +43,10 @@ projeto-alimentacao-com-chatbot/
 │   │   └── schema.prisma      # Modelos de dados
 │   ├── src/
 │   │   ├── lib/prisma.js      # Instância única do Prisma
-│   │   ├── routes/apiRoutes.js
+│   │   ├── middleware/auth.js # Exige login nas rotas protegidas
+│   │   ├── routes/
+│   │   │   ├── apiRoutes.js
+│   │   │   └── authRoutes.js  # Cadastro, login e /me
 │   │   └── server.js
 │   ├── prisma.config.ts
 │   └── .env                   # não versionado
@@ -54,6 +57,8 @@ projeto-alimentacao-com-chatbot/
 │   │   ├── chat/
 │   │   ├── components/
 │   │   ├── diary/
+│   │   ├── login/
+│   │   ├── register/
 │   │   ├── services/api.ts    # Chamadas HTTP ao backend
 │   │   ├── layout.tsx
 │   │   └── page.tsx
@@ -84,8 +89,9 @@ Se o container já existir, use `docker start foodagenda-db`.
 **2. Configurar e preparar o backend**
 
 ```bash
-cat > backend/.env << 'EOF'
+cat > backend/.env << EOF
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/foodagenda?schema=public"
+JWT_SECRET=$(openssl rand -hex 32)
 EOF
 
 cd backend
@@ -93,6 +99,8 @@ npm install
 npx prisma migrate deploy
 npx prisma generate
 ```
+
+O `JWT_SECRET` assina os tokens de login. Cada pessoa gera o seu (o comando acima já faz isso) e ele **nunca vai para o Git**.
 
 **3. Rodar o backend** (na pasta `backend`)
 
@@ -135,3 +143,5 @@ Abra a porta **3000** pela aba Portas. A página inicial deve mostrar **Online**
 - **`Failed to fetch`:** confira se o backend está rodando, se a porta 4000 está **Public** e se o `.env.local` aponta para o Codespace atual.
 - **`next: not found`:** rode `npm install` em `frontend/`.
 - **Rotas com banco falham:** rode o backend de dentro da pasta `backend/` e confirme que o `.env` existe.
+- **`JWT_SECRET não definido`:** falta a linha `JWT_SECRET` no `backend/.env`. Gere com `printf '\nJWT_SECRET=%s\n' "$(openssl rand -hex 32)" >> backend/.env`.
+- **`Unknown argument` do Prisma:** depois de qualquer mudança no schema, rode `npx prisma generate` e reinicie o backend.
