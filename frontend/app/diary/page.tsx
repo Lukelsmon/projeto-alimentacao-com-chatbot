@@ -1,14 +1,25 @@
 /**
  * Arquivo: frontend/app/diary/page.tsx
- * Função: Diário pessoal conectado ao backend (PostgreSQL via Prisma).
+ * Função: Diário pessoal do usuário logado, conectado ao backend.
  */
 
 'use client';
 import { useEffect, useState } from 'react';
-import { DiaryEntry, fetchDiaryEntries, getDemoUser, saveDiaryEntry } from '../services/api';
+import { useRouter } from 'next/navigation';
+import {
+  AuthError,
+  DiaryEntry,
+  User,
+  fetchDiaryEntries,
+  getMe,
+  getToken,
+  logout,
+  saveDiaryEntry,
+} from '../services/api';
 
 export default function DiaryPage() {
-  const [userId, setUserId] = useState<string | null>(null);
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
@@ -17,32 +28,50 @@ export default function DiaryPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!getToken()) {
+      router.replace('/login');
+      return;
+    }
+
     async function load() {
       try {
-        const user = await getDemoUser();
-        setUserId(user.id);
-        setEntries(await fetchDiaryEntries(user.id));
+        const [me, list] = await Promise.all([getMe(), fetchDiaryEntries()]);
+        setUser(me);
+        setEntries(list);
       } catch (err) {
+        if (err instanceof AuthError) {
+          router.replace('/login');
+          return;
+        }
         setError(err instanceof Error ? err.message : 'Erro inesperado');
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, []);
+  }, [router]);
+
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  };
 
   const handleAddEntry = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId || !newTitle.trim() || !newContent.trim()) return;
+    if (!newTitle.trim() || !newContent.trim()) return;
 
     setSaving(true);
     setError(null);
     try {
-      const created = await saveDiaryEntry({ userId, title: newTitle, content: newContent });
+      const created = await saveDiaryEntry({ title: newTitle, content: newContent });
       setEntries((prev) => [created, ...prev]);
       setNewTitle('');
       setNewContent('');
     } catch (err) {
+      if (err instanceof AuthError) {
+        router.replace('/login');
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Erro inesperado');
     } finally {
       setSaving(false);
@@ -54,6 +83,14 @@ export default function DiaryPage() {
       <div className="text-center space-y-2">
         <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight">Diário de Mudanças</h2>
         <p className="text-slate-400 text-xs sm:text-sm">Registre seus sentimentos, evolução e notas diárias.</p>
+        {user && (
+          <p className="text-xs text-slate-500">
+            Conectado como {user.name || user.email}{' '}
+            <button onClick={handleLogout} className="text-emerald-400 hover:underline ml-1">
+              Sair
+            </button>
+          </p>
+        )}
       </div>
 
       {error && (
@@ -83,7 +120,7 @@ export default function DiaryPage() {
         <div className="text-right">
           <button
             type="submit"
-            disabled={saving || !userId}
+            disabled={saving || !user}
             className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-medium px-6 py-2.5 rounded-xl transition-all text-sm shadow-md"
           >
             {saving ? 'Salvando...' : 'Salvar no Diário'}

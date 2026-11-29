@@ -83,14 +83,53 @@ Se houver conflito em `apiRoutes.js` ou `server.js`, mantenha o padrão novo (Pr
 2. Avise o grupo para copiar o `backend/.env` **antes** do `git pull`.
 3. Opcional: adicione `backend/.env.example` com a `DATABASE_URL` de exemplo, para facilitar a configuração.
 
+## Atualização do login e cadastro
+
+Quem já está na `main` com a base full-stack e vai puxar a atualização do login precisa fazer isto depois do `git pull`:
+
+**1. Instalar as novas bibliotecas (`bcryptjs` e `jsonwebtoken`)**
+
+```bash
+cd backend && npm install && cd ..
+```
+
+**2. Adicionar o `JWT_SECRET` ao `backend/.env`**
+
+```bash
+printf '\nJWT_SECRET=%s\n' "$(openssl rand -hex 32)" >> backend/.env
+```
+
+Sem essa linha, o backend não sobe (`JWT_SECRET não definido`).
+
+**3. Aplicar a nova migração e gerar o Prisma Client**
+
+```bash
+cd backend
+npx prisma migrate deploy
+npx prisma generate
+cd ..
+```
+
+O `generate` é obrigatório. Sem ele aparece `Unknown argument passwordHash`.
+
+**4. Reiniciar o backend** (`Ctrl+C` e `npm run dev` em `backend`) e conferir se a porta 4000 continua `Public`.
+
+**O que mudou:**
+
+- Novas rotas: `POST /api/auth/register`, `POST /api/auth/login` e `GET /api/auth/me`.
+- O diário agora exige login: `GET /api/diary` e `POST /api/diary` usam o token do usuário logado.
+- Removida a rota temporária `GET /api/users/demo`. As anotações do usuário de demonstração não aparecem nas contas novas.
+- Novas telas: `/login` e `/register`. A tela `/diary` redireciona para o login quando não há sessão.
+- Novos arquivos: `backend/src/middleware/auth.js`, `backend/src/routes/authRoutes.js`, `frontend/app/login/page.tsx` e `frontend/app/register/page.tsx`.
+
+Para testar, crie uma conta em `/register`.
+
 ## Próximos passos do projeto
 
-1. Cadastro e login
-2. Menu de objetivos (até 3 escolhas)
-3. Agenda ligada ao banco
-4. Chatbot com IA real
-5. Favoritos, notícias e notificações
-6. Modo noturno, PWA e criptografia de dados
+1. Menu de objetivos (até 3 escolhas)
+2. Agenda ligada ao banco
+3. Chatbot com IA real
+4. Favoritos, notícias e notificações
+5. Modo noturno, PWA e criptografia de dados
 
-
-**Atenção:** o diário usa um usuário de demonstração, então todos veem as mesmas anotações até o login existir. Não use dados reais de saúde por enquanto.
+**Pendências do login:** botões Entrar e Sair na barra de navegação, limite de tentativas de login e, antes de produção, trocar o token do `localStorage` por cookie `httpOnly`.
