@@ -1,22 +1,48 @@
 /**
  * Arquivo: frontend/app/components/Navbar.tsx
- * Função: Barra de navegação responsiva do app, permitindo alternar 
- * entre as rotas principais (Objetivos, Agenda, Diário e Chat).
+ * Função: Barra de navegação responsiva. Mostra as rotas principais e o botão
+ * Sair para quem está logado, e os botões Entrar e Cadastrar para quem não está.
  */
 
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
+import { getToken, logout } from '../services/api';
+
+// Reage a logins e logouts feitos em outras abas
+function subscribe(callback: () => void) {
+  window.addEventListener('storage', callback);
+  return () => window.removeEventListener('storage', callback);
+}
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const loggedIn = useSyncExternalStore(
+    subscribe,
+    () => getToken() !== null,
+    () => false
+  );
 
-  const navLinks = [
-    { href: '/', label: 'Objetivos' },
+  const privateLinks = [
+    { href: '/objetivos', label: 'Objetivos' },
     { href: '/agenda', label: 'Agenda' },
     { href: '/diary', label: 'Diário' },
     { href: '/chat', label: 'Chatbot' },
   ];
+
+  const publicLinks = [
+    { href: '/login', label: 'Entrar' },
+    { href: '/register', label: 'Cadastrar' },
+  ];
+
+  const navLinks = loggedIn ? privateLinks : publicLinks;
+
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  };
 
   return (
     <nav className="bg-slate-900 border-b border-slate-800 px-4 py-3">
@@ -44,6 +70,16 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          {loggedIn && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-950 text-slate-400 hover:text-red-300 hover:bg-slate-800"
+            >
+              Sair
+            </button>
+          )}
         </div>
       </div>
     </nav>

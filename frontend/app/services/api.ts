@@ -111,3 +111,33 @@ export async function saveDiaryEntry(data: { title: string; content: string }): 
   if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao salvar anotação no diário'));
   return response.json();
 }
+
+// Objetivos
+export interface GoalOption {
+  key: string;
+  label: string;
+  description: string;
+}
+
+export interface GoalsData {
+  options: GoalOption[];
+  max: number;
+  conflicts: string[][];
+  selected: string[];
+}
+
+export async function fetchGoals(): Promise<GoalsData> {
+  const response = await authFetch('/goals');
+  if (!response.ok) throw new Error('Erro ao carregar os objetivos');
+  return response.json();
+}
+
+export async function saveGoals(goals: string[]): Promise<string[]> {
+  const response = await authFetch('/goals', {
+    method: 'PUT',
+    body: JSON.stringify({ goals }),
+  });
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao salvar os objetivos'));
+  const data = await response.json();
+  return data.selected;
+}

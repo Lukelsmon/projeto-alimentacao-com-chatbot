@@ -124,12 +124,26 @@ O `generate` é obrigatório. Sem ele aparece `Unknown argument passwordHash`.
 
 Para testar, crie uma conta em `/register`.
 
+## Atualização dos objetivos e da barra de navegação
+
+Quem já está com o login atualizado só precisa fazer o `git pull`. Não há nova migração, nova biblioteca nem nova variável no `.env`. O backend reinicia sozinho (`--watch`), então confira se a porta 4000 continua `Public`.
+
+**O que mudou:**
+
+- Novas rotas protegidas por login: `GET /api/goals` (opções, limite e escolhas do usuário) e `PUT /api/goals` (salva de 1 a 3 objetivos).
+- Objetivos oferecidos: Dieta, Ganho de peso, Musculação e Saúde geral. **Dieta e Ganho de peso não podem ser escolhidos juntos.**
+- Os textos das opções ficam no backend, em `backend/src/routes/goalRoutes.js`. No banco ficam só as chaves (`DIETA`, `GANHO_DE_PESO`, `MUSCULACAO`, `SAUDE_GERAL`), que o chatbot vai usar.
+- Nova tela `/objetivos`.
+- A barra de navegação mostra **Entrar** e **Cadastrar** para quem não está logado, e os links principais mais **Sair** para quem está.
+- A página inicial (`/`) agora só redireciona: sem login vai para `/login`, com login vai para `/objetivos`.
+- O painel de status do backend foi movido para `/status`, sem link na barra. Use-o para diagnosticar `Failed to fetch`.
+- Depois de entrar ou cadastrar, o usuário vai para `/objetivos`.
+
 ## Próximos passos do projeto
 
-1. Menu de objetivos (até 3 escolhas)
-2. Agenda ligada ao banco
-3. Chatbot com IA real
-4. Favoritos, notícias e notificações
-5. Modo noturno, PWA e criptografia de dados
+1. Agenda ligada ao banco
+2. Chatbot com IA real, usando os objetivos salvos
+3. Favoritos, notícias e notificações
+4. Modo noturno, PWA e criptografia de dados
 
-**Pendências do login:** botões Entrar e Sair na barra de navegação, limite de tentativas de login e, antes de produção, trocar o token do `localStorage` por cookie `httpOnly`.
+**Pendências do login:** limite de tentativas de login e, antes de produção, trocar o token do `localStorage` por cookie `httpOnly`. As telas Agenda e Chatbot ainda não exigem login.
