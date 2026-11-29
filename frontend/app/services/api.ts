@@ -141,3 +141,47 @@ export async function saveGoals(goals: string[]): Promise<string[]> {
   const data = await response.json();
   return data.selected;
 }
+
+// Agenda
+export interface AgendaItem {
+  id: string;
+  userId: string;
+  date: string;
+  mealTitle: string;
+  description: string;
+  completed: boolean;
+  createdAt: string;
+}
+
+export async function fetchAgenda(date: string): Promise<AgendaItem[]> {
+  const response = await authFetch(`/agenda?date=${encodeURIComponent(date)}`);
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao carregar a agenda'));
+  return response.json();
+}
+
+export async function createAgendaItem(data: {
+  date: string;
+  mealTitle: string;
+  description: string;
+}): Promise<AgendaItem> {
+  const response = await authFetch('/agenda', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao salvar a refeição'));
+  return response.json();
+}
+
+export async function setAgendaCompleted(id: string, completed: boolean): Promise<AgendaItem> {
+  const response = await authFetch(`/agenda/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ completed }),
+  });
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao atualizar a refeição'));
+  return response.json();
+}
+
+export async function deleteAgendaItem(id: string): Promise<void> {
+  const response = await authFetch(`/agenda/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao remover a refeição'));
+}

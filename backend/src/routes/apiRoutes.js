@@ -3,6 +3,7 @@ const prisma = require('../lib/prisma');
 const requireAuth = require('../middleware/auth');
 const authRoutes = require('./authRoutes');
 const goalRoutes = require('./goalRoutes');
+const agendaRoutes = require('./agendaRoutes');
 
 const router = express.Router();
 
@@ -18,6 +19,7 @@ router.get('/status', (req, res) => {
 // Cadastro, login e /me
 router.use('/auth', authRoutes);
 router.use('/goals', requireAuth, goalRoutes);
+router.use('/agenda', requireAuth, agendaRoutes);
 
 // Listar anotações do usuário logado
 router.get('/diary', requireAuth, async (req, res) => {
