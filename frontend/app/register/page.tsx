@@ -18,7 +18,7 @@ export default function RegisterPage() {
     setError(null);
     try {
       await register({ name, email, password });
-      router.push('/diary');
+      router.push('/objetivos');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro inesperado');
     } finally {

@@ -46,7 +46,8 @@ projeto-alimentacao-com-chatbot/
 │   │   ├── middleware/auth.js # Exige login nas rotas protegidas
 │   │   ├── routes/
 │   │   │   ├── apiRoutes.js
-│   │   │   └── authRoutes.js  # Cadastro, login e /me
+│   │   │   ├── authRoutes.js  # Cadastro, login e /me
+│   │   │   └── goalRoutes.js  # Objetivos do usuário (1 a 3 escolhas)
 │   │   └── server.js
 │   ├── prisma.config.ts
 │   └── .env                   # não versionado
@@ -58,8 +59,10 @@ projeto-alimentacao-com-chatbot/
 │   │   ├── components/
 │   │   ├── diary/
 │   │   ├── login/
+│   │   ├── objetivos/         # Menu de objetivos
 │   │   ├── register/
 │   │   ├── services/api.ts    # Chamadas HTTP ao backend
+│   │   ├── status/            # Painel de status do backend (diagnóstico)
 │   │   ├── layout.tsx
 │   │   └── page.tsx
 │   └── .env.local             # não versionado
@@ -136,7 +139,7 @@ npm install
 npm run dev
 ```
 
-Abra a porta **3000** pela aba Portas. A página inicial deve mostrar **Online**. Se mudar o `.env.local`, reinicie o frontend.
+Abra a porta **3000** pela aba Portas. A página inicial redireciona para o login (ou para os objetivos, se já estiver logado). Para conferir se o backend está respondendo, abra `/status`: deve mostrar **Online**. Se mudar o `.env.local`, reinicie o frontend.
 
 ### Problemas comuns
 
