@@ -33,6 +33,40 @@ Aplicação full-stack de nutrição e rotina alimentar, com diário de mudança
 
 Requer **Node.js 20.6 ou superior** (`node -v`).
 
+## Telas do projeto
+
+Capturas de tela da versão em desenvolvimento.
+
+### Entrar e Cadastrar
+
+![Tela de login do FoodAgenda](docs/images/01-login.png)
+
+Porta de entrada do sistema (requisito funcional 1). Quem ainda não está logado vê apenas os botões **Entrar** e **Cadastrar** na barra de navegação, e o site abre direto nesta tela. As senhas são guardadas com hash (bcrypt) e a sessão usa token JWT.
+
+### Objetivos
+
+![Tela de objetivos do FoodAgenda](docs/images/02-objetivos.png)
+
+O usuário escolhe de 1 a 3 objetivos entre Dieta, Ganho de peso, Musculação e Saúde geral (requisito funcional 2). Ao atingir o limite de 3, as demais opções são bloqueadas. Dieta e Ganho de peso não podem ser escolhidos juntos, por serem metas opostas. As escolhas ficam salvas no banco de dados e servirão para personalizar as respostas do chatbot. Na captura, 3 de 3 objetivos estão escolhidos e a opção Dieta está bloqueada.
+
+### Agenda
+
+![Tela de agenda do FoodAgenda](docs/images/03-agenda.png)
+
+Planejamento das refeições por dia (requisito funcional 4). O usuário navega entre os dias (Dia anterior, Próximo dia, seletor de data e Hoje), adiciona refeições com título e descrição, marca como concluídas e remove. Cada usuário vê somente a sua agenda.
+
+### Diário
+
+![Tela de diário do FoodAgenda](docs/images/04-diario.png)
+
+Espaço para anotações livres sobre a evolução pessoal (requisito funcional 5). Cada anotação tem título e texto, fica salva no banco de dados e aparece na lista, da mais recente para a mais antiga. A tela mostra o usuário conectado e o botão **Sair**.
+
+### Chatbot
+
+![Tela de chatbot do FoodAgenda](docs/images/05-chatbot.png)
+
+Interface de conversa do chatbot nutricional (requisito funcional 3). A tela está pronta, mas as respostas ainda são simuladas. A integração com uma API de IA, que usará os objetivos escolhidos pelo usuário para personalizar as respostas, é a próxima etapa.
+
 ## Estrutura do projeto
 
 ```
@@ -45,6 +79,7 @@ projeto-alimentacao-com-chatbot/
 │   │   ├── lib/prisma.js      # Instância única do Prisma
 │   │   ├── middleware/auth.js # Exige login nas rotas protegidas
 │   │   ├── routes/
+│   │   │   ├── agendaRoutes.js # Refeições planejadas por dia
 │   │   │   ├── apiRoutes.js
 │   │   │   ├── authRoutes.js  # Cadastro, login e /me
 │   │   │   └── goalRoutes.js  # Objetivos do usuário (1 a 3 escolhas)
@@ -67,7 +102,9 @@ projeto-alimentacao-com-chatbot/
 │   │   └── page.tsx
 │   └── .env.local             # não versionado
 │
-├── docs/GUIA_DE_ATUALIZACAO.md
+├── docs/
+│   ├── GUIA_DE_ATUALIZACAO.md
+│   └── images/                # Capturas de tela do projeto
 └── README.md
 ```
 
