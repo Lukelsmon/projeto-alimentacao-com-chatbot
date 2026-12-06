@@ -64,7 +64,7 @@ Espaço para anotações livres sobre a evolução pessoal (requisito funcional 
 
 ### Chatbot
 
-![Tela de chatbot do FoodAgenda](docs/images/05-chatbot.png)
+![Tela de chatbot do FoodAgenda](docs/images/05-chatbot.jpg)
 
 Chatbot nutricional conectado à IA (requisito funcional 3). As respostas são personalizadas pelos objetivos que o usuário escolheu e seguem regras de segurança: o assistente não substitui nutricionista nem médico, não monta dietas individuais, encaminha a um profissional em casos de doenças, gravidez e transtornos alimentares e recusa dietas extremas. O chat exige login e a confirmação de 18 anos (contas antigas confirmam uma vez ao abrir a tela), mostra um aviso de que as mensagens são enviadas a um serviço externo, limita o uso por usuário e não salva o histórico: a conversa existe só na página. À IA vão somente os objetivos e a conversa, nunca o diário.
 
