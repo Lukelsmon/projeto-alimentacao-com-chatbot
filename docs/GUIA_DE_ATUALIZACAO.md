@@ -81,7 +81,7 @@ Se houver conflito em `apiRoutes.js` ou `server.js`, mantenha o padrão novo (Pr
 
 1. No GitHub, abra um **Pull Request** de `base-fullstack` para `main` e faça o merge.
 2. Avise o grupo para copiar o `backend/.env` **antes** do `git pull`.
-3. Opcional: adicione `backend/.env.example` com a `DATABASE_URL` de exemplo, para facilitar a configuração.
+3. Confira que `backend/.env.example` e `frontend/.env.example` estão no repositório. Se o `frontend/.env.example` não aparecer no `git status`, adicione a linha `!.env.example` ao `frontend/.gitignore`, porque o `.gitignore` padrão do Next.js ignora todos os arquivos `.env*`.
 
 ## Atualização do login e cadastro
 
@@ -139,11 +139,78 @@ Quem já está com o login atualizado só precisa fazer o `git pull`. Não há n
 - O painel de status do backend foi movido para `/status`, sem link na barra. Use-o para diagnosticar `Failed to fetch`.
 - Depois de entrar ou cadastrar, o usuário vai para `/objetivos`.
 
+## Atualização da agenda
+
+Quem já está com a atualização anterior só precisa fazer o `git pull`. Não há nova migração, biblioteca nem variável no `.env` (a tabela `DailyAgenda` já existia). O backend reinicia sozinho (`--watch`), então confira se a porta 4000 continua `Public`.
+
+**O que mudou:**
+
+- Novas rotas protegidas por login: `GET /api/agenda?date=AAAA-MM-DD`, `POST /api/agenda`, `PATCH /api/agenda/:id` (marcar como concluída) e `DELETE /api/agenda/:id`.
+- A tela `/agenda` deixou de usar dados de exemplo. Agora mostra um dia por vez, com navegação entre os dias, e permite adicionar, concluir e remover refeições. Cada usuário vê só as suas.
+- A tela exige login e redireciona para `/login` sem sessão.
+- O `AgendaCard` ganhou o botão **Remover**.
+- O dia é guardado como data pura (meia-noite UTC), para o fuso do Brasil não deslocar a refeição de dia.
+- Limites: título de até 60 caracteres, descrição de até 300 e 20 refeições por dia.
+- Como a agenda já grava na tabela `DailyAgenda`, o chatbot poderá preencher a mesma agenda pela rota `POST /api/agenda`.
+
+## Atualização do chatbot (IA) e confirmação de 18 anos
+
+Quem já está com a atualização da agenda precisa fazer isto depois do `git pull`. Desta vez há **uma nova migração e uma nova configuração no `.env`**.
+
+**1. Criar a conta e a chave da Groq** (cada integrante usa a própria):
+
+- Entre em https://console.groq.com (o plano gratuito não pede cartão de crédito).
+- Em https://console.groq.com/settings/data-controls, deixe o **Zero Data Retention** ativado.
+- Em https://console.groq.com/keys, crie uma chave. Copie na hora: ela começa com `gsk_` e só aparece uma vez.
+
+**2. Acrescentar duas linhas ao `backend/.env`**, pelo editor:
+
+```
+GROQ_API_KEY=cole_a_sua_chave_aqui
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+Não use aspas e **nunca** envie a chave em chats, prints ou commits. Uma alternativa é cadastrar os dois nomes em GitHub, Settings, Codespaces, Secrets.
+
+**3. Aplicar a migração e gerar o Prisma Client**
+
+```bash
+cd backend
+npx prisma migrate deploy
+npx prisma generate
+cd ..
+```
+
+A migração `add_adult_confirmation` cria o campo da confirmação de idade. Sem o `generate` aparece `Unknown argument`.
+
+**4. Reiniciar o backend** (`Ctrl+C` e `npm run dev` em `backend`) e conferir se a porta 4000 continua `Public`. Não há biblioteca nova, porque o backend usa o `fetch` do próprio Node.
+
+**5. Testar a IA**, dentro de `backend`:
+
+```bash
+node --env-file=.env scripts/testAI.js ok
+```
+
+Deve imprimir o modelo e uma resposta curta em português. Para ver o comportamento de segurança do chatbot em 8 cenários (gravidez, doenças, dieta extrema, menor de idade, transtorno alimentar e outros), rode `node --env-file=.env scripts/testChat.js`, o que leva cerca de 2 minutos.
+
+**O que mudou:**
+
+- Nova rota `POST /api/chat`, com login e maioridade confirmada obrigatórios. Recebe `message` e `history` e devolve `reply`.
+- Limites de uso: 5 mensagens por minuto e 60 por dia por usuário, e 8 por minuto no total (a cota gratuita da Groq é pequena e compartilhada). Os valores ficam no topo de `chatRoutes.js`.
+- À IA vão somente os objetivos do usuário e a conversa. **O diário nunca é enviado.** O texto das conversas não é registrado nos logs nem salvo no banco.
+- Novos arquivos: `backend/src/lib/aiClient.js` (o único arquivo que conhece a Groq), `backend/src/lib/chatPrompt.js` (instruções de segurança), `backend/src/routes/chatRoutes.js` e os scripts `backend/scripts/testAI.js` e `testChat.js`.
+- Cadastro com a nova caixa "Confirmo que tenho 18 anos ou mais" (campo `adultConfirmedAt` no usuário). O `POST /api/auth/register` exige `confirmAdult: true`.
+- Nova rota `POST /api/auth/confirm-adult` para as contas antigas, que confirmam uma vez ao abrir o chat. O usuário retornado pela API agora traz `adultConfirmed`.
+- A tela `/chat` está conectada à IA, com os objetivos no topo, um aviso fixo e o botão "Nova conversa". A conversa fica só na memória da página.
+
+**Limitações conhecidas:** a confirmação de 18 anos é uma autodeclaração, e o modelo de IA não é determinístico, então as regras de segurança reduzem o risco, mas não o eliminam. O histórico da conversa vem do navegador e pode ser forjado. Os limites de uso ficam em memória e zeram quando o backend reinicia.
+
+Se algo falhar, veja "Problemas comuns" no [README](../README.md).
+
 ## Próximos passos do projeto
 
-1. Agenda ligada ao banco
-2. Chatbot com IA real, usando os objetivos salvos
-3. Favoritos, notícias e notificações
-4. Modo noturno, PWA e criptografia de dados
+1. Fase 2 do chatbot: sugestões de refeições que o usuário aprova e que entram na agenda
+2. Favoritos, notícias e notificações
+3. Modo noturno, PWA e criptografia dos dados de saúde
 
-**Pendências do login:** limite de tentativas de login e, antes de produção, trocar o token do `localStorage` por cookie `httpOnly`. As telas Agenda e Chatbot ainda não exigem login.
+**Pendências:** limite de tentativas de login e, antes de produção, trocar o token do `localStorage` por cookie `httpOnly`.
