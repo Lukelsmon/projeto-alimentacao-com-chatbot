@@ -5,6 +5,7 @@ export interface User {
   id: string;
   email: string;
   name: string | null;
+  adultConfirmed: boolean;
 }
 
 export interface DiaryEntry {
@@ -66,7 +67,7 @@ export async function fetchStatus() {
 }
 
 // Autenticação
-export async function register(data: { name: string; email: string; password: string }): Promise<User> {
+export async function register(data: { name: string; email: string; password: string; confirmAdult: boolean }): Promise<User> {
   const response = await fetch(`${API_BASE_URL}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -184,4 +185,11 @@ export async function setAgendaCompleted(id: string, completed: boolean): Promis
 export async function deleteAgendaItem(id: string): Promise<void> {
   const response = await authFetch(`/agenda/${encodeURIComponent(id)}`, { method: 'DELETE' });
   if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao remover a refeição'));
+}
+
+// Confirmação de maioridade (contas criadas antes da exigência)
+export async function confirmAdultAge(): Promise<User> {
+  const response = await authFetch('/auth/confirm-adult', { method: 'POST' });
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao confirmar a idade'));
+  return response.json();
 }
