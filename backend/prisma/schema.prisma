@@ -14,6 +14,7 @@ model User {
   email     String        @unique
   name      String?
   passwordHash String?
+  adultConfirmedAt DateTime?
   createdAt DateTime      @default(now())
   
   // Relacionamentos com as outras tabelas

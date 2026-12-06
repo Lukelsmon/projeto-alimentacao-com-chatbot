@@ -4,6 +4,7 @@ const requireAuth = require('../middleware/auth');
 const authRoutes = require('./authRoutes');
 const goalRoutes = require('./goalRoutes');
 const agendaRoutes = require('./agendaRoutes');
+const chatRoutes = require('./chatRoutes');
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ router.get('/status', (req, res) => {
 router.use('/auth', authRoutes);
 router.use('/goals', requireAuth, goalRoutes);
 router.use('/agenda', requireAuth, agendaRoutes);
+router.use('/chat', requireAuth, chatRoutes);
 
 // Listar anotações do usuário logado
 router.get('/diary', requireAuth, async (req, res) => {
