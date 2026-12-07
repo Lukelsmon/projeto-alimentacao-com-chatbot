@@ -194,6 +194,58 @@ export async function confirmAdultAge(): Promise<User> {
   return response.json();
 }
 
+
+export interface Favorite {
+  id: string;
+  userId: string;
+  itemType: string;
+  itemId: string;
+  title: string;
+  createdAt: string;
+}
+
+export interface NewsArticle {
+  id: string;
+  title: string;
+  author: string;
+  role: string;
+  content: string;
+  sourceUrl: string | null;
+  publishedAt: string;
+}
+
+export async function fetchFavorites(): Promise<Favorite[]> {
+  const response = await authFetch('/favorites');
+  if (!response.ok) throw new Error('Erro ao carregar favoritos');
+  return response.json();
+}
+
+export async function addFavorite(data: {
+  itemType: 'NEWS' | 'MEAL';
+  itemId: string;
+  title: string;
+}): Promise<Favorite> {
+  const response = await authFetch('/favorites', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao favoritar'));
+  return response.json();
+}
+
+export async function removeFavorite(id: string): Promise<void> {
+  const response = await authFetch(`/favorites/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) throw new Error(await errorMessage(response, 'Erro ao remover favorito'));
+}
+
+export async function fetchNews(): Promise<NewsArticle[]> {
+  const response = await fetch(`${API_BASE_URL}/news`);
+  if (!response.ok) throw new Error('Erro ao carregar notícias');
+  return response.json();
+}
+
 // Chatbot
 export interface ChatTurn {
   role: 'user' | 'assistant';

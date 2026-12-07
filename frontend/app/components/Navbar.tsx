@@ -30,9 +30,13 @@ export default function Navbar() {
     { href: '/agenda', label: 'Agenda' },
     { href: '/diary', label: 'Diário' },
     { href: '/chat', label: 'Chatbot' },
+    { href: '/news', label: 'Notícias' },
+    { href: '/favorites', label: 'Favoritos' },
+    { href: '/notifications', label: 'Lembretes' },
   ];
 
   const publicLinks = [
+    { href: '/news', label: 'Notícias' },
     { href: '/login', label: 'Entrar' },
     { href: '/register', label: 'Cadastrar' },
   ];
